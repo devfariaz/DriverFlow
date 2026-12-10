@@ -474,7 +474,7 @@
   const toBase64Unicode = (str) => btoa(unescape(encodeURIComponent(str)));
   const fromBase64Unicode = (b64) => decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
 
-  async function pushToGitHub(silent = false) {
+  async function pushToGitHub(silent = false, attempt = 1) {
     readGhInputs();
     const status = $('gh-status');
     if (!ghConfig.repo || !ghConfig.token) {
@@ -489,11 +489,12 @@
       const url = `https://api.github.com/repos/${ghConfig.repo}/contents/${ghConfig.path}`;
       const headers = { Authorization: `Bearer ${ghConfig.token}`, Accept: 'application/vnd.github+json' };
       let sha;
-      const getRes = await fetch(`${url}?ref=${ghConfig.branch}`, { headers });
+      const getRes = await fetch(`${url}?ref=${ghConfig.branch}&_t=${Date.now()}`, { headers, cache: 'no-store' });
       if (getRes.ok) sha = (await getRes.json()).sha;
       const putRes = await fetch(url, {
         method: 'PUT',
         headers: { ...headers, 'Content-Type': 'application/json' },
+        cache: 'no-store',
         body: JSON.stringify({
           message: `Atualiza ${ghConfig.path} via DriverFlow`,
           content: toBase64Unicode(JSON.stringify(db, null, 2)),
@@ -501,6 +502,9 @@
           sha
         })
       });
+      if (putRes.status === 409 && attempt < 3) {
+        return await pushToGitHub(silent, attempt + 1);
+      }
       if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
       $('sync-indicator').textContent = 'Sincronizado no GitHub';
       if (!silent) {
