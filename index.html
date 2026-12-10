@@ -163,7 +163,7 @@
         <form id="form-income" class="apple-form">
           <div class="amount-hero">
             <span class="amount-currency">R$</span>
-            <input type="number" id="inc-amount" class="amount-input" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required />
+            <input type="text" id="inc-amount" class="amount-input" inputmode="decimal" placeholder="0,00" required />
             <span class="amount-caption">Valor bruto do turno</span>
           </div>
 
@@ -174,7 +174,7 @@
             </div>
             <div class="inset-row">
               <span class="inset-label">Horas trabalhadas</span>
-              <input type="number" id="inc-hours" class="inset-control" step="0.1" min="0.1" inputmode="decimal" placeholder="Ex.: 6.5" required />
+              <input type="text" id="inc-hours" class="inset-control" inputmode="decimal" placeholder="Ex.: 6,5" required />
             </div>
             <div class="inset-row">
               <span class="inset-label">Turno</span>
@@ -202,7 +202,7 @@
             <div class="inset-group" style="margin-top: 10px;">
               <div class="inset-row">
                 <span class="inset-label">KM rodados</span>
-                <input type="number" id="inc-km" class="inset-control" step="0.5" min="0" inputmode="decimal" placeholder="Opcional" />
+                <input type="text" id="inc-km" class="inset-control" inputmode="decimal" placeholder="Opcional" />
               </div>
               <div class="inset-row">
                 <span class="inset-label">Corridas</span>
@@ -221,7 +221,7 @@
         <form id="form-expense" class="apple-form hidden">
           <div class="amount-hero expense">
             <span class="amount-currency">R$</span>
-            <input type="number" id="exp-amount" class="amount-input" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required />
+            <input type="text" id="exp-amount" class="amount-input" inputmode="decimal" placeholder="0,00" required />
             <span class="amount-caption">Valor do gasto</span>
           </div>
 
@@ -288,11 +288,11 @@
             <div class="form-row">
               <label>
                 <span>Meta Diária (R$)</span>
-                <input type="number" id="set-daily-goal" step="10" min="0" value="250" />
+                <input type="text" id="set-daily-goal" inputmode="decimal" value="250" />
               </label>
               <label>
                 <span>Meta Semanal (R$)</span>
-                <input type="number" id="set-weekly-goal" step="50" min="0" value="1500" />
+                <input type="text" id="set-weekly-goal" inputmode="decimal" value="1500" />
               </label>
             </div>
             <label>
@@ -383,6 +383,6 @@
     </nav>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

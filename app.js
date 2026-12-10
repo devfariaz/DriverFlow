@@ -15,6 +15,16 @@
   const $ = (id) => document.getElementById(id);
   const todayISO = () => new Date().toISOString().slice(0, 10);
   const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  function parseBRNumber(val) {
+    if (val === null || val === undefined) return NaN;
+    const cleaned = String(val).trim().replace(/\s/g, '');
+    if (!cleaned) return NaN;
+    // Handle Brazilian format: 1.250,50 -> 1250.50 or 180,50 -> 180.50
+    const normalized = cleaned.includes(',')
+      ? cleaned.replace(/\./g, '').replace(',', '.')
+      : cleaned;
+    return parseFloat(normalized);
+  }
 
   const defaultSettings = {
     drivers: { driver1: 'Deivid', driver2: 'Aline' },
@@ -391,14 +401,22 @@
 
   $('form-income').addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    const amount = parseBRNumber($('inc-amount').value);
+    const hours = parseBRNumber($('inc-hours').value);
+    const km = $('inc-km').value ? parseBRNumber($('inc-km').value) : 0;
+    if (isNaN(amount) || amount <= 0 || isNaN(hours) || hours <= 0) {
+      $('add-feedback').style.color = 'var(--danger)';
+      $('add-feedback').textContent = 'Informe um valor e horas válidos (ex.: 180,50 e 6,5).';
+      return;
+    }
     await addEntry({
       id: String(Date.now()),
       driver: addDriver,
       type: 'income',
       date: $('inc-date').value,
-      amount: parseFloat($('inc-amount').value),
-      hours: parseFloat($('inc-hours').value),
-      km: $('inc-km').value ? parseFloat($('inc-km').value) : 0,
+      amount,
+      hours,
+      km: isNaN(km) ? 0 : km,
       shift: $('inc-shift').value,
       platform: $('inc-platform').value,
       trips: $('inc-trips').value ? parseInt($('inc-trips').value, 10) : 0,
@@ -413,12 +431,18 @@
 
   $('form-expense').addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    const amount = parseBRNumber($('exp-amount').value);
+    if (isNaN(amount) || amount <= 0) {
+      $('add-feedback').style.color = 'var(--danger)';
+      $('add-feedback').textContent = 'Informe um valor válido (ex.: 90,50).';
+      return;
+    }
     await addEntry({
       id: String(Date.now()),
       driver: addDriver,
       type: 'expense',
       date: $('exp-date').value,
-      amount: parseFloat($('exp-amount').value),
+      amount,
       category: $('exp-category').value,
       note: $('exp-note').value.trim()
     });
@@ -441,8 +465,8 @@
         driver1: $('set-driver1-name').value.trim() || 'Deivid',
         driver2: $('set-driver2-name').value.trim() || 'Aline'
       },
-      dailyGoal: Number($('set-daily-goal').value) || 0,
-      weeklyGoal: Number($('set-weekly-goal').value) || 0,
+      dailyGoal: parseBRNumber($('set-daily-goal').value) || 0,
+      weeklyGoal: parseBRNumber($('set-weekly-goal').value) || 0,
       reservePct: Number($('set-reserve-pct').value) || 0
     };
     saveLocal();
