@@ -7,12 +7,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DriverFlow" />
   <meta name="theme-color" content="#0b0e14" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <title>DriverFlow — Controle Financeiro Uber</title>
-  <link rel="stylesheet" href="styles.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -45,6 +47,15 @@
     <main class="app-main">
       <!-- TAB 1: DASHBOARD -->
       <section id="view-dashboard" class="view active">
+        <!-- Shift Timer Bar -->
+        <div class="shift-bar" id="shift-bar">
+          <div>
+            <span class="shift-label" id="shift-status-label">Cronômetro de Turno</span>
+            <strong class="shift-clock" id="shift-clock">00:00:00</strong>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-shift-toggle">Iniciar Turno</button>
+        </div>
+
         <div class="period-bar">
           <button class="period-btn active" data-period="today">Hoje</button>
           <button class="period-btn" data-period="7d">7 dias</button>
@@ -58,14 +69,33 @@
             <span class="hero-meta" id="dash-margin">Margem: 0%</span>
           </div>
           <div class="hero-profit font-display" id="dash-profit">R$ 0,00</div>
+
+          <!-- Goal Progress -->
+          <div class="goal-wrap" id="goal-wrap">
+            <div class="goal-top">
+              <span id="goal-label">Meta Diária: R$ 250,00</span>
+              <strong id="goal-pct">0%</strong>
+            </div>
+            <div class="goal-track"><div class="goal-fill" id="goal-fill"></div></div>
+            <div class="goal-sub" id="goal-sub">Faltam R$ 250,00</div>
+          </div>
+
           <div class="hero-sub-row">
             <div>
               <span class="hero-sub-label">Ganho / Hora</span>
               <strong id="dash-hourly">R$ 0,00/h</strong>
             </div>
             <div>
-              <span class="hero-sub-label">Horas Trabalhadas</span>
+              <span class="hero-sub-label">Horas</span>
               <strong id="dash-hours">0,0 h</strong>
+            </div>
+            <div>
+              <span class="hero-sub-label">Lucro / KM</span>
+              <strong id="dash-per-km">R$ 0,00/km</strong>
+            </div>
+            <div>
+              <span class="hero-sub-label">KM Rodados</span>
+              <strong id="dash-km">0 km</strong>
             </div>
           </div>
         </div>
@@ -79,6 +109,18 @@
             <span class="stat-label">Total de Gastos</span>
             <strong class="stat-value accent-red" id="dash-expense">R$ 0,00</strong>
           </div>
+        </div>
+
+        <!-- Maintenance Reserve + WhatsApp -->
+        <div class="reserve-card">
+          <div>
+            <span class="stat-label" id="reserve-label">Reserva Manutenção (10%)</span>
+            <strong class="stat-value accent-blue" id="dash-reserve">R$ 0,00</strong>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-whatsapp-report">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            WhatsApp
+          </button>
         </div>
 
         <div class="card">
@@ -105,7 +147,6 @@
           <button class="seg-btn" data-type="expense">Gasto</button>
         </div>
 
-        <!-- Form Receita -->
         <form id="form-income" class="card form-card">
           <h3 class="font-display">Registrar Receita</h3>
           <div class="form-row">
@@ -121,8 +162,14 @@
           <div class="form-row">
             <label>
               <span>Horas trabalhadas</span>
-              <input type="number" id="inc-hours" step="0.25" min="0.25" placeholder="6.5" required />
+              <input type="number" id="inc-hours" step="0.1" min="0.1" placeholder="6.5" required />
             </label>
+            <label>
+              <span>KM rodados (opcional)</span>
+              <input type="number" id="inc-km" step="0.5" min="0" placeholder="140" />
+            </label>
+          </div>
+          <div class="form-row">
             <label>
               <span>Período / Turno</span>
               <select id="inc-shift">
@@ -133,8 +180,6 @@
                 <option value="Dia inteiro">Dia inteiro</option>
               </select>
             </label>
-          </div>
-          <div class="form-row">
             <label>
               <span>Plataforma</span>
               <select id="inc-platform">
@@ -144,19 +189,20 @@
                 <option value="Outro">Outro</option>
               </select>
             </label>
+          </div>
+          <div class="form-row">
             <label>
               <span>Corridas (opcional)</span>
               <input type="number" id="inc-trips" min="0" placeholder="18" />
             </label>
+            <label>
+              <span>Observação</span>
+              <input type="text" id="inc-note" placeholder="Ex.: Aeroporto" />
+            </label>
           </div>
-          <label>
-            <span>Observação (opcional)</span>
-            <input type="text" id="inc-note" placeholder="Ex.: 06h às 12h30, aeroporto" />
-          </label>
           <button type="submit" class="btn btn-primary btn-lg">Salvar Receita</button>
         </form>
 
-        <!-- Form Gasto -->
         <form id="form-expense" class="card form-card hidden">
           <h3 class="font-display">Registrar Gasto</h3>
           <div class="form-row">
@@ -205,14 +251,38 @@
         <div id="entries-list" class="entries-list"></div>
       </section>
 
-      <!-- TAB 4: DADOS / GITHUB JSON -->
+      <!-- TAB 4: DADOS / METAS & GITHUB -->
       <section id="view-data" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="font-display">Metas & Reserva</h3>
+          </div>
+          <div class="form-stack">
+            <div class="form-row">
+              <label>
+                <span>Meta Diária (R$)</span>
+                <input type="number" id="set-daily-goal" step="10" min="0" value="250" />
+              </label>
+              <label>
+                <span>Meta Semanal (R$)</span>
+                <input type="number" id="set-weekly-goal" step="50" min="0" value="1500" />
+              </label>
+            </div>
+            <label>
+              <span>Reserva de Manutenção (% do bruto)</span>
+              <input type="number" id="set-reserve-pct" step="1" min="0" max="50" value="10" />
+            </label>
+            <button class="btn btn-primary" id="btn-save-settings">Salvar Metas</button>
+            <div id="settings-status" class="status-msg"></div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-header">
             <h3 class="font-display">Sincronizar com GitHub</h3>
             <span class="pill pill-blue">dados.json</span>
           </div>
-          <p class="muted-text">Salva e lê automaticamente o arquivo <code>dados.json</code> dentro do seu repositório no GitHub. O token fica guardado apenas neste aparelho.</p>
+          <p class="muted-text">Salva e lê automaticamente o arquivo <code>dados.json</code> no seu repositório GitHub. O token fica salvo apenas neste aparelho.</p>
           <div class="form-stack">
             <label>
               <span>Repositório (usuario/repo)</span>
@@ -244,7 +314,6 @@
           <div class="card-header">
             <h3 class="font-display">Backup JSON Manual</h3>
           </div>
-          <p class="muted-text">Exporte ou importe os dados em formato JSON a qualquer momento.</p>
           <textarea id="json-box" class="json-editor" spellcheck="false"></textarea>
           <div class="btn-grid">
             <button class="btn btn-secondary" id="btn-download-json">Baixar dados.json</button>
@@ -287,6 +356,6 @@
     </nav>
   </div>
 
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

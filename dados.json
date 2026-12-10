@@ -1,5 +1,10 @@
 {
-  "updatedAt": "2026-12-10T11:30:00-03:00",
+  "updatedAt": "2026-12-10T11:32:00-03:00",
   "currency": "BRL",
+  "settings": {
+    "dailyGoal": 250,
+    "weeklyGoal": 1500,
+    "reservePct": 10
+  },
   "entries": []
 }

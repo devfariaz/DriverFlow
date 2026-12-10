@@ -129,11 +129,37 @@ body {
 .hero-meta { font-size: 0.78rem; color: #cbd5e1; }
 .hero-profit { font-size: 2.1rem; font-weight: 700; margin-bottom: 14px; letter-spacing: -0.02em; }
 .hero-sub-row {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px;
   padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 .hero-sub-label { display: block; font-size: 0.72rem; color: #94a3b8; }
-.hero-sub-row strong { font-size: 0.98rem; }
+.hero-sub-row strong { font-size: 0.94rem; }
+
+/* Shift Timer Bar */
+.shift-bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+}
+.shift-bar.running { border-color: var(--brand-primary); background: var(--brand-primary-soft); }
+.shift-label { display: block; font-size: 0.72rem; color: var(--text-muted); }
+.shift-clock { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+
+/* Goal Progress */
+.goal-wrap { margin-bottom: 14px; }
+.goal-top { display: flex; justify-content: space-between; font-size: 0.76rem; color: #cbd5e1; margin-bottom: 5px; }
+.goal-track { height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+.goal-fill { height: 100%; background: linear-gradient(90deg, var(--brand-primary), var(--brand-blue)); width: 0%; transition: width 0.3s ease; }
+.goal-sub { font-size: 0.72rem; color: #94a3b8; margin-top: 4px; }
+
+/* Reserve & WhatsApp */
+.reserve-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: 16px; padding: 14px; margin-bottom: 14px;
+}
+.accent-blue { color: var(--brand-blue); }
+.btn-sm { padding: 9px 13px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 
 /* Stats */
 .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
