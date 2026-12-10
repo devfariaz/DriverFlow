@@ -3,7 +3,8 @@
     DATA: 'driverflow_data_v1',
     GH: 'driverflow_gh_v1',
     THEME: 'driverflow_theme_v1',
-    SHIFT_START: 'driverflow_shift_start_v1'
+    SHIFT_START: 'driverflow_shift_start_v1',
+    ACTIVE_DRIVER: 'driverflow_active_driver_v1'
   };
 
   const ICONS = {
@@ -15,18 +16,44 @@
   const todayISO = () => new Date().toISOString().slice(0, 10);
   const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-  const defaultSettings = { dailyGoal: 250, weeklyGoal: 1500, reservePct: 10 };
+  const defaultSettings = {
+    drivers: { driver1: 'Deivid', driver2: 'Esposa' },
+    dailyGoal: 250,
+    weeklyGoal: 1500,
+    reservePct: 10
+  };
   let db = loadJSON(KEYS.DATA, {
     updatedAt: new Date().toISOString(),
     currency: 'BRL',
-    settings: { ...defaultSettings },
+    settings: { ...defaultSettings, drivers: { ...defaultSettings.drivers } },
     entries: []
   });
-  if (!db.settings) db.settings = { ...defaultSettings };
+  if (!db.settings) db.settings = { ...defaultSettings, drivers: { ...defaultSettings.drivers } };
+  if (!db.settings.drivers) db.settings.drivers = { ...defaultSettings.drivers };
 
   let ghConfig = loadJSON(KEYS.GH, { repo: '', branch: 'main', path: 'dados.json', token: '' });
   let currentPeriod = 'today';
+  let dashDriverFilter = 'all';
+  let addDriver = localStorage.getItem(KEYS.ACTIVE_DRIVER) || 'driver1';
   let shiftInterval = null;
+
+  function driverName(id) {
+    if (id === 'driver1') return db.settings?.drivers?.driver1 || 'Deivid';
+    if (id === 'driver2') return db.settings?.drivers?.driver2 || 'Esposa';
+    return 'Todos';
+  }
+
+  function updateDriverLabels() {
+    const n1 = driverName('driver1');
+    const n2 = driverName('driver2');
+    $('tab-driver1-label').textContent = n1;
+    $('tab-driver2-label').textContent = n2;
+    $('add-driver1-label').textContent = n1;
+    $('add-driver2-label').textContent = n2;
+    document.querySelectorAll('#add-driver-bar .driver-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.driver === addDriver);
+    });
+  }
 
   function loadJSON(key, fallback) {
     try {
@@ -62,6 +89,24 @@
   }
   document.querySelectorAll('.tab-item').forEach((btn) => {
     btn.addEventListener('click', () => goToTab(btn.dataset.target));
+  });
+
+  // Driver Filters
+  document.querySelectorAll('#dash-driver-bar .driver-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dash-driver-bar .driver-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      dashDriverFilter = btn.dataset.driver;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('#add-driver-bar .driver-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      addDriver = btn.dataset.driver;
+      localStorage.setItem(KEYS.ACTIVE_DRIVER, addDriver);
+      updateDriverLabels();
+    });
   });
 
   // Period Filter
@@ -147,6 +192,7 @@
     const now = new Date();
     const today = todayISO();
     return entries.filter((e) => {
+      if (dashDriverFilter !== 'all' && (e.driver || 'driver1') !== dashDriverFilter) return false;
       if (currentPeriod === 'all') return true;
       if (currentPeriod === 'today') return e.date === today;
       const d = new Date(e.date + 'T12:00:00');
@@ -271,7 +317,7 @@
     const m = getDashboardMetrics();
     const periodNames = { today: 'Hoje', '7d': 'Últimos 7 dias', month: 'Este Mês', all: 'Geral' };
     const text = [
-      `*Resumo DriverFlow — ${periodNames[currentPeriod]}*`,
+      `*Resumo DriverFlow — ${driverName(dashDriverFilter)} (${periodNames[currentPeriod]})*`,
       `Receita Bruta: ${fmtBRL(m.income)}`,
       `Gastos: ${fmtBRL(m.expense)}`,
       `*Lucro Líquido: ${fmtBRL(m.profit)}* (Margem ${m.margin}%)`,
@@ -285,7 +331,7 @@
   function renderHistory() {
     const filter = $('history-filter').value;
     const list = [...db.entries]
-      .filter((e) => filter === 'all' || e.type === filter)
+      .filter((e) => (filter === 'all' || e.type === filter) && (dashDriverFilter === 'all' || (e.driver || 'driver1') === dashDriverFilter))
       .sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
 
     const el = $('entries-list');
@@ -301,7 +347,7 @@
       const dateBR = e.date.split('-').reverse().join('/');
       const isInc = e.type === 'income';
       const title = isInc ? `${e.platform} • ${e.shift} (${e.hours}h)` : e.category;
-      const parts = [dateBR];
+      const parts = [driverName(e.driver || 'driver1'), dateBR];
       if (e.km) parts.push(`${e.km} km`);
       if (e.trips) parts.push(`${e.trips} corridas`);
       if (e.note) parts.push(e.note);
@@ -347,6 +393,7 @@
     ev.preventDefault();
     await addEntry({
       id: String(Date.now()),
+      driver: addDriver,
       type: 'income',
       date: $('inc-date').value,
       amount: parseFloat($('inc-amount').value),
@@ -368,6 +415,7 @@
     ev.preventDefault();
     await addEntry({
       id: String(Date.now()),
+      driver: addDriver,
       type: 'expense',
       date: $('exp-date').value,
       amount: parseFloat($('exp-amount').value),
@@ -378,8 +426,10 @@
     $('exp-note').value = '';
   });
 
-  // Settings (Goals & Reserve)
+  // Settings (Drivers, Goals & Reserve)
   function loadSettingsInputs() {
+    $('set-driver1-name').value = driverName('driver1');
+    $('set-driver2-name').value = driverName('driver2');
     $('set-daily-goal').value = db.settings?.dailyGoal ?? 250;
     $('set-weekly-goal').value = db.settings?.weeklyGoal ?? 1500;
     $('set-reserve-pct').value = db.settings?.reservePct ?? 10;
@@ -387,14 +437,19 @@
 
   $('btn-save-settings').addEventListener('click', async () => {
     db.settings = {
+      drivers: {
+        driver1: $('set-driver1-name').value.trim() || 'Deivid',
+        driver2: $('set-driver2-name').value.trim() || 'Esposa'
+      },
       dailyGoal: Number($('set-daily-goal').value) || 0,
       weeklyGoal: Number($('set-weekly-goal').value) || 0,
       reservePct: Number($('set-reserve-pct').value) || 0
     };
     saveLocal();
+    updateDriverLabels();
     renderAll();
     $('settings-status').style.color = 'var(--brand-primary)';
-    $('settings-status').textContent = 'Metas e reserva atualizadas.';
+    $('settings-status').textContent = 'Configurações atualizadas.';
     if (ghConfig.repo && ghConfig.token) await pushToGitHub(true);
   });
 
@@ -544,6 +599,7 @@
   }
 
   function renderAll() {
+    updateDriverLabels();
     renderDashboard();
     renderHistory();
   }

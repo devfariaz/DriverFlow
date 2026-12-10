@@ -2,6 +2,10 @@
   "updatedAt": "2026-12-10T11:32:00-03:00",
   "currency": "BRL",
   "settings": {
+    "drivers": {
+      "driver1": "Deivid",
+      "driver2": "Esposa"
+    },
     "dailyGoal": 250,
     "weeklyGoal": 1500,
     "reservePct": 10

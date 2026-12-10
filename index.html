@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <title>DriverFlow — Controle Financeiro Uber</title>
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -47,6 +47,13 @@
     <main class="app-main">
       <!-- TAB 1: DASHBOARD -->
       <section id="view-dashboard" class="view active">
+        <!-- Driver Filter -->
+        <div class="driver-bar" id="dash-driver-bar">
+          <button class="driver-btn active" data-driver="all">Todos</button>
+          <button class="driver-btn" data-driver="driver1" id="tab-driver1-label">Deivid</button>
+          <button class="driver-btn" data-driver="driver2" id="tab-driver2-label">Esposa</button>
+        </div>
+
         <!-- Shift Timer Bar -->
         <div class="shift-bar" id="shift-bar">
           <div>
@@ -142,6 +149,11 @@
 
       <!-- TAB 2: LANÇAR -->
       <section id="view-add" class="view">
+        <div class="driver-bar" id="add-driver-bar">
+          <button class="driver-btn active" data-driver="driver1" id="add-driver1-label">Deivid</button>
+          <button class="driver-btn" data-driver="driver2" id="add-driver2-label">Esposa</button>
+        </div>
+
         <div class="segment-control">
           <button class="seg-btn active" data-type="income">Receita (Turno)</button>
           <button class="seg-btn" data-type="expense">Gasto</button>
@@ -255,9 +267,19 @@
       <section id="view-data" class="view">
         <div class="card">
           <div class="card-header">
-            <h3 class="font-display">Metas & Reserva</h3>
+            <h3 class="font-display">Motoristas, Metas & Reserva</h3>
           </div>
           <div class="form-stack">
+            <div class="form-row">
+              <label>
+                <span>Motorista 1</span>
+                <input type="text" id="set-driver1-name" value="Deivid" />
+              </label>
+              <label>
+                <span>Motorista 2</span>
+                <input type="text" id="set-driver2-name" value="Esposa" />
+              </label>
+            </div>
             <div class="form-row">
               <label>
                 <span>Meta Diária (R$)</span>
@@ -272,7 +294,7 @@
               <span>Reserva de Manutenção (% do bruto)</span>
               <input type="number" id="set-reserve-pct" step="1" min="0" max="50" value="10" />
             </label>
-            <button class="btn btn-primary" id="btn-save-settings">Salvar Metas</button>
+            <button class="btn btn-primary" id="btn-save-settings">Salvar Configurações</button>
             <div id="settings-status" class="status-msg"></div>
           </div>
         </div>
@@ -356,6 +378,6 @@
     </nav>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
