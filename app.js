@@ -313,7 +313,7 @@
         method: 'PUT',
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: `Atualiza ${ghConfig.path} via DriveFlow`,
+          message: `Atualiza ${ghConfig.path} via DriverFlow`,
           content: toBase64Unicode(JSON.stringify(db, null, 2)),
           branch: ghConfig.branch,
           sha

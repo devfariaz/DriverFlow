@@ -1,4 +1,4 @@
-# DriveFlow — Controle Financeiro Uber (PWA)
+# DriverFlow — Controle Financeiro Uber (PWA)
 
 Web App gratuito e mobile-first para motoristas de aplicativo controlarem **receitas por dia/turno/horas trabalhadas** e **gastos por categoria**, com dashboard de **Receita vs. Gastos**, **Lucro Líquido** e **Ganho por Hora (R$/h)**.
 

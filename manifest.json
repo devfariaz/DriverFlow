@@ -1,6 +1,6 @@
 {
-  "name": "DriveFlow — Controle Financeiro Uber",
-  "short_name": "DriveFlow",
+  "name": "DriverFlow — Controle Financeiro Uber",
+  "short_name": "DriverFlow",
   "description": "Controle diário de receitas, horas trabalhadas e gastos para motoristas de aplicativo.",
   "start_url": "./index.html",
   "display": "standalone",
