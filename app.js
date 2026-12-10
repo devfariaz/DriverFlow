@@ -570,20 +570,22 @@
     }
   }
 
-  async function pullFromGitHub() {
+  async function pullFromGitHub(silent = false) {
     readGhInputs();
     const status = $('gh-status');
     if (!ghConfig.repo) {
-      status.style.color = 'var(--danger)';
-      status.textContent = 'Informe o repositório (ex.: devfariaz/uber-financas).';
-      return;
+      if (!silent) {
+        status.style.color = 'var(--danger)';
+        status.textContent = 'Informe o repositório (ex.: devfariaz/DriverFlow).';
+      }
+      return false;
     }
     try {
-      $('sync-indicator').textContent = 'Carregando...';
-      const url = `https://api.github.com/repos/${ghConfig.repo}/contents/${ghConfig.path}?ref=${ghConfig.branch}`;
+      $('sync-indicator').textContent = 'Atualizando...';
+      const url = `https://api.github.com/repos/${ghConfig.repo}/contents/${ghConfig.path}?ref=${ghConfig.branch}&_t=${Date.now()}`;
       const headers = { Accept: 'application/vnd.github+json' };
       if (ghConfig.token) headers.Authorization = `Bearer ${ghConfig.token}`;
-      const res = await fetch(url, { headers });
+      const res = await fetch(url, { headers, cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const parsed = JSON.parse(fromBase64Unicode(data.content));
@@ -596,20 +598,25 @@
       };
       saveLocal();
       renderAll();
-      updateShiftUI();
-      $('json-box').value = JSON.stringify(db, null, 2);
+      if ($('json-box')) $('json-box').value = JSON.stringify(db, null, 2);
       $('sync-indicator').textContent = 'Sincronizado no GitHub';
-      status.style.color = 'var(--brand-primary)';
-      status.textContent = 'dados.json carregado do GitHub.';
+      if (!silent) {
+        status.style.color = 'var(--brand-primary)';
+        status.textContent = 'dados.json carregado do GitHub.';
+      }
+      return true;
     } catch (err) {
       $('sync-indicator').textContent = 'Salvo localmente';
-      status.style.color = 'var(--danger)';
-      status.textContent = `Erro ao carregar: ${err.message}`;
+      if (!silent) {
+        status.style.color = 'var(--danger)';
+        status.textContent = `Erro ao carregar: ${err.message}`;
+      }
+      return false;
     }
   }
 
   $('btn-gh-save').addEventListener('click', () => pushToGitHub(false));
-  $('btn-gh-load').addEventListener('click', pullFromGitHub);
+  $('btn-gh-load').addEventListener('click', () => pullFromGitHub(false));
   $('btn-quick-sync').addEventListener('click', () => {
     if (ghConfig.repo && ghConfig.token) pushToGitHub(false);
     else goToTab('view-data');
@@ -645,24 +652,41 @@
     }
   });
 
+  async function refreshFromRemote() {
+    if (ghConfig.repo) {
+      const ok = await pullFromGitHub(true);
+      if (ok) return;
+    }
+    try {
+      const res = await fetch(`./dados.json?_t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const remote = await res.json();
+        if (Array.isArray(remote.entries)) {
+          db = {
+            ...db,
+            ...remote,
+            settings: remote.settings || db.settings,
+            activeShifts: remote.activeShifts || db.activeShifts || { driver1: null, driver2: null }
+          };
+          saveLocal();
+          renderAll();
+        }
+      }
+    } catch {}
+  }
+
   async function init() {
     loadGhInputs();
     loadSettingsInputs();
-    updateShiftUI();
-    if (db.entries.length === 0) {
-      try {
-        const res = await fetch('./dados.json');
-        if (res.ok) {
-          const initial = await res.json();
-          if (Array.isArray(initial.entries) && initial.entries.length > 0) {
-            db = { ...db, ...initial, settings: initial.settings || db.settings };
-            saveLocal();
-          }
-        }
-      } catch {}
-    }
     renderAll();
+    await refreshFromRemote();
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      refreshFromRemote();
+    }
+  });
 
   function renderAll() {
     updateDriverLabels();
