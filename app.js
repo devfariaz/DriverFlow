@@ -17,7 +17,7 @@
   const fmtBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
   const defaultSettings = {
-    drivers: { driver1: 'Deivid', driver2: 'Esposa' },
+    drivers: { driver1: 'Deivid', driver2: 'Aline' },
     dailyGoal: 250,
     weeklyGoal: 1500,
     reservePct: 10
@@ -39,7 +39,7 @@
 
   function driverName(id) {
     if (id === 'driver1') return db.settings?.drivers?.driver1 || 'Deivid';
-    if (id === 'driver2') return db.settings?.drivers?.driver2 || 'Esposa';
+    if (id === 'driver2') return db.settings?.drivers?.driver2 || 'Aline';
     return 'Todos';
   }
 
@@ -439,7 +439,7 @@
     db.settings = {
       drivers: {
         driver1: $('set-driver1-name').value.trim() || 'Deivid',
-        driver2: $('set-driver2-name').value.trim() || 'Esposa'
+        driver2: $('set-driver2-name').value.trim() || 'Aline'
       },
       dailyGoal: Number($('set-daily-goal').value) || 0,
       weeklyGoal: Number($('set-weekly-goal').value) || 0,
