@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T15:16:04.056Z",
+  "updatedAt": "2026-12-10T19:30:50.355Z",
   "currency": "BRL",
   "settings": {
     "drivers": {
@@ -10,9 +10,23 @@
     "weeklyGoal": 2250,
     "reservePct": 10
   },
-  "entries": [],
   "activeShifts": {
     "driver1": null,
     "driver2": null
-  }
+  },
+  "entries": [
+    {
+      "id": "1796931050354",
+      "driver": "driver1",
+      "type": "income",
+      "date": "2026-12-09",
+      "amount": 103.86,
+      "hours": 2.34,
+      "km": 0,
+      "shift": "Noite",
+      "platform": "Uber",
+      "trips": 11,
+      "note": ""
+    }
+  ]
 }
