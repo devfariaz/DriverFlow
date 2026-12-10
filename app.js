@@ -688,6 +688,43 @@
     }
   });
 
+  // Pull-to-refresh (drag down at top of page)
+  let ptrStartY = 0;
+  let ptrPulling = false;
+  const ptrEl = $('ptr-indicator');
+
+  document.addEventListener('touchstart', (e) => {
+    if (window.scrollY <= 0 && e.touches.length === 1) {
+      ptrStartY = e.touches[0].clientY;
+      ptrPulling = true;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!ptrPulling) return;
+    const diff = e.touches[0].clientY - ptrStartY;
+    if (diff > 35 && window.scrollY <= 0) {
+      ptrEl.classList.add('visible');
+      ptrEl.textContent = diff > 80 ? 'Solte para atualizar...' : 'Puxe para atualizar...';
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', async (e) => {
+    if (!ptrPulling) return;
+    ptrPulling = false;
+    const diff = (e.changedTouches[0]?.clientY || 0) - ptrStartY;
+    if (diff > 80 && window.scrollY <= 0) {
+      ptrEl.textContent = 'Atualizando dados...';
+      await refreshFromRemote();
+      setTimeout(() => {
+        ptrEl.classList.remove('visible');
+        ptrEl.textContent = 'Puxe para atualizar';
+      }, 450);
+    } else {
+      ptrEl.classList.remove('visible');
+    }
+  });
+
   function renderAll() {
     updateDriverLabels();
     updateShiftUI();

@@ -47,9 +47,22 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-html,
-body {
-  overscroll-behavior-y: none;
+.ptr-indicator {
+  height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--brand-blue);
+  transition: height 0.2s ease, opacity 0.2s ease;
+  opacity: 0;
+}
+
+.ptr-indicator.visible {
+  height: 38px;
+  opacity: 1;
 }
 
 body {
