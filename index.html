@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <title>DriverFlow — Controle Financeiro Uber</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
@@ -149,105 +149,110 @@
 
       <!-- TAB 2: LANÇAR -->
       <section id="view-add" class="view">
-        <div class="driver-bar" id="add-driver-bar">
-          <button class="driver-btn active" data-driver="driver1" id="add-driver1-label">Deivid</button>
-          <button class="driver-btn" data-driver="driver2" id="add-driver2-label">Aline</button>
+        <div class="add-top-controls">
+          <div class="driver-bar compact" id="add-driver-bar">
+            <button class="driver-btn active" data-driver="driver1" id="add-driver1-label">Deivid</button>
+            <button class="driver-btn" data-driver="driver2" id="add-driver2-label">Aline</button>
+          </div>
+          <div class="segment-control compact">
+            <button class="seg-btn active" data-type="income">Receita</button>
+            <button class="seg-btn" data-type="expense">Gasto</button>
+          </div>
         </div>
 
-        <div class="segment-control">
-          <button class="seg-btn active" data-type="income">Receita (Turno)</button>
-          <button class="seg-btn" data-type="expense">Gasto</button>
-        </div>
+        <form id="form-income" class="apple-form">
+          <div class="amount-hero">
+            <span class="amount-currency">R$</span>
+            <input type="number" id="inc-amount" class="amount-input" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required />
+            <span class="amount-caption">Valor bruto do turno</span>
+          </div>
 
-        <form id="form-income" class="card form-card">
-          <h3 class="font-display">Registrar Receita</h3>
-          <div class="form-row">
-            <label>
-              <span>Data</span>
-              <input type="date" id="inc-date" required />
-            </label>
-            <label>
-              <span>Valor Bruto (R$)</span>
-              <input type="number" id="inc-amount" step="0.01" min="0.01" placeholder="180,00" required />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>
-              <span>Horas trabalhadas</span>
-              <input type="number" id="inc-hours" step="0.1" min="0.1" placeholder="6.5" required />
-            </label>
-            <label>
-              <span>KM rodados (opcional)</span>
-              <input type="number" id="inc-km" step="0.5" min="0" placeholder="140" />
-            </label>
-          </div>
-          <div class="form-row">
-            <label>
-              <span>Período / Turno</span>
-              <select id="inc-shift">
+          <div class="inset-group">
+            <div class="inset-row">
+              <span class="inset-label">Data</span>
+              <input type="date" id="inc-date" class="inset-control" required />
+            </div>
+            <div class="inset-row">
+              <span class="inset-label">Horas trabalhadas</span>
+              <input type="number" id="inc-hours" class="inset-control" step="0.1" min="0.1" inputmode="decimal" placeholder="Ex.: 6.5" required />
+            </div>
+            <div class="inset-row">
+              <span class="inset-label">Turno</span>
+              <select id="inc-shift" class="inset-control">
                 <option value="Manhã">Manhã</option>
                 <option value="Tarde">Tarde</option>
                 <option value="Noite">Noite</option>
                 <option value="Madrugada">Madrugada</option>
                 <option value="Dia inteiro">Dia inteiro</option>
               </select>
-            </label>
-            <label>
-              <span>Plataforma</span>
-              <select id="inc-platform">
+            </div>
+            <div class="inset-row">
+              <span class="inset-label">Plataforma</span>
+              <select id="inc-platform" class="inset-control">
                 <option value="Uber">Uber</option>
                 <option value="99">99</option>
                 <option value="Particular">Particular</option>
                 <option value="Outro">Outro</option>
               </select>
-            </label>
+            </div>
           </div>
-          <div class="form-row">
-            <label>
-              <span>Corridas (opcional)</span>
-              <input type="number" id="inc-trips" min="0" placeholder="18" />
-            </label>
-            <label>
-              <span>Observação</span>
-              <input type="text" id="inc-note" placeholder="Ex.: Aeroporto" />
-            </label>
-          </div>
+
+          <details class="optional-drawer">
+            <summary>Mais detalhes (KM, corridas, nota)</summary>
+            <div class="inset-group" style="margin-top: 10px;">
+              <div class="inset-row">
+                <span class="inset-label">KM rodados</span>
+                <input type="number" id="inc-km" class="inset-control" step="0.5" min="0" inputmode="decimal" placeholder="Opcional" />
+              </div>
+              <div class="inset-row">
+                <span class="inset-label">Corridas</span>
+                <input type="number" id="inc-trips" class="inset-control" min="0" inputmode="numeric" placeholder="Opcional" />
+              </div>
+              <div class="inset-row">
+                <span class="inset-label">Observação</span>
+                <input type="text" id="inc-note" class="inset-control" placeholder="Ex.: Aeroporto" />
+              </div>
+            </div>
+          </details>
+
           <button type="submit" class="btn btn-primary btn-lg">Salvar Receita</button>
         </form>
 
-        <form id="form-expense" class="card form-card hidden">
-          <h3 class="font-display">Registrar Gasto</h3>
-          <div class="form-row">
-            <label>
-              <span>Data</span>
-              <input type="date" id="exp-date" required />
-            </label>
-            <label>
-              <span>Valor (R$)</span>
-              <input type="number" id="exp-amount" step="0.01" min="0.01" placeholder="90,00" required />
-            </label>
+        <form id="form-expense" class="apple-form hidden">
+          <div class="amount-hero expense">
+            <span class="amount-currency">R$</span>
+            <input type="number" id="exp-amount" class="amount-input" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required />
+            <span class="amount-caption">Valor do gasto</span>
           </div>
-          <label>
-            <span>Categoria</span>
-            <select id="exp-category">
-              <option value="Combustível">Combustível</option>
-              <option value="Manutenção">Manutenção</option>
-              <option value="Alimentação">Alimentação</option>
-              <option value="Lavagem">Lavagem</option>
-              <option value="Aluguel / Parcela">Aluguel / Parcela</option>
-              <option value="Pedágio / Estac.">Pedágio / Estac.</option>
-              <option value="Seguro / App">Seguro / App</option>
-              <option value="Outros">Outros</option>
-            </select>
-          </label>
-          <label>
-            <span>Observação (opcional)</span>
-            <input type="text" id="exp-note" placeholder="Ex.: Gasolina aditivada, troca de óleo" />
-          </label>
+
+          <div class="inset-group">
+            <div class="inset-row">
+              <span class="inset-label">Data</span>
+              <input type="date" id="exp-date" class="inset-control" required />
+            </div>
+            <div class="inset-row">
+              <span class="inset-label">Categoria</span>
+              <select id="exp-category" class="inset-control">
+                <option value="Combustível">Combustível</option>
+                <option value="Manutenção">Manutenção</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Lavagem">Lavagem</option>
+                <option value="Aluguel / Parcela">Aluguel / Parcela</option>
+                <option value="Pedágio / Estac.">Pedágio / Estac.</option>
+                <option value="Seguro / App">Seguro / App</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div class="inset-row">
+              <span class="inset-label">Observação</span>
+              <input type="text" id="exp-note" class="inset-control" placeholder="Opcional" />
+            </div>
+          </div>
+
           <button type="submit" class="btn btn-danger btn-lg">Salvar Gasto</button>
         </form>
 
-        <div id="add-feedback" class="status-msg"></div>
+        <div id="add-feedback" class="status-msg" style="text-align:center;"></div>
       </section>
 
       <!-- TAB 3: EXTRATO -->
@@ -378,6 +383,6 @@
     </nav>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

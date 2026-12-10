@@ -238,6 +238,131 @@ body {
 }
 .seg-btn.active { background: var(--brand-blue-soft); color: var(--brand-blue); }
 
+/* Apple-style Add Form (Hero Amount + iOS Inset Grouped List) */
+.add-top-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.driver-bar.compact,
+.segment-control.compact {
+  margin-bottom: 0;
+}
+
+.apple-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.amount-hero {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: 24px 18px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.amount-currency {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brand-primary);
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.amount-hero.expense .amount-currency {
+  color: var(--danger);
+}
+
+.amount-input {
+  background: transparent !important;
+  border: none !important;
+  text-align: center;
+  font-size: 2.6rem !important;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  padding: 4px 0 !important;
+  outline: none;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-caption {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.inset-group {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.inset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-top: 1px solid var(--border-subtle);
+  min-height: 50px;
+}
+
+.inset-row:first-child {
+  border-top: none;
+}
+
+.inset-label {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.inset-control {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  text-align: right;
+  font-size: 0.94rem !important;
+  font-weight: 600;
+  color: var(--text-primary);
+  outline: none;
+  min-width: 0;
+  max-width: 62%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="date"].inset-control {
+  width: auto;
+  min-height: 28px;
+  text-align: right;
+}
+
+.optional-drawer summary {
+  list-style: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brand-blue);
+  text-align: center;
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.optional-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
 .form-card h3 { margin-bottom: 12px; font-size: 1.15rem; }
 .form-stack, .form-card { display: flex; flex-direction: column; gap: 12px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
