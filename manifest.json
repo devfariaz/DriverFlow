@@ -1,0 +1,10 @@
+{
+  "name": "DriveFlow — Controle Financeiro Uber",
+  "short_name": "DriveFlow",
+  "description": "Controle diário de receitas, horas trabalhadas e gastos para motoristas de aplicativo.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "orientation": "portrait"
+}

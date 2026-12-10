@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DriveFlow" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>DriveFlow — Controle Financeiro Uber</title>
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14v-5l-2-5H7l-2 5v5z"/>
+            <circle cx="7.5" cy="17.5" r="1.5"/>
+            <circle cx="16.5" cy="17.5" r="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display">DriveFlow</h1>
+          <span class="subtitle" id="sync-indicator">Salvo localmente</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-quick-sync" title="Sincronizar com GitHub" aria-label="Sincronizar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" title="Alternar tema" aria-label="Alternar tema"></button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="period-bar">
+          <button class="period-btn active" data-period="today">Hoje</button>
+          <button class="period-btn" data-period="7d">7 dias</button>
+          <button class="period-btn" data-period="month">Mês</button>
+          <button class="period-btn" data-period="all">Tudo</button>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="pill pill-green" id="dash-period-label">LUCRO LÍQUIDO</span>
+            <span class="hero-meta" id="dash-margin">Margem: 0%</span>
+          </div>
+          <div class="hero-profit font-display" id="dash-profit">R$ 0,00</div>
+          <div class="hero-sub-row">
+            <div>
+              <span class="hero-sub-label">Ganho / Hora</span>
+              <strong id="dash-hourly">R$ 0,00/h</strong>
+            </div>
+            <div>
+              <span class="hero-sub-label">Horas Trabalhadas</span>
+              <strong id="dash-hours">0,0 h</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <span class="stat-label">Receita Bruta</span>
+            <strong class="stat-value accent-green" id="dash-income">R$ 0,00</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total de Gastos</span>
+            <strong class="stat-value accent-red" id="dash-expense">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="font-display">Receita vs. Gastos</h3>
+            <span class="subtitle">Últimos dias com movimento</span>
+          </div>
+          <div id="chart-bars" class="chart-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="font-display">Gastos por Categoria</h3>
+            <span class="subtitle" id="cat-total-label">R$ 0,00</span>
+          </div>
+          <div id="category-breakdown" class="category-breakdown"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LANÇAR -->
+      <section id="view-add" class="view">
+        <div class="segment-control">
+          <button class="seg-btn active" data-type="income">Receita (Turno)</button>
+          <button class="seg-btn" data-type="expense">Gasto</button>
+        </div>
+
+        <!-- Form Receita -->
+        <form id="form-income" class="card form-card">
+          <h3 class="font-display">Registrar Receita</h3>
+          <div class="form-row">
+            <label>
+              <span>Data</span>
+              <input type="date" id="inc-date" required />
+            </label>
+            <label>
+              <span>Valor Bruto (R$)</span>
+              <input type="number" id="inc-amount" step="0.01" min="0.01" placeholder="180,00" required />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Horas trabalhadas</span>
+              <input type="number" id="inc-hours" step="0.25" min="0.25" placeholder="6.5" required />
+            </label>
+            <label>
+              <span>Período / Turno</span>
+              <select id="inc-shift">
+                <option value="Manhã">Manhã</option>
+                <option value="Tarde">Tarde</option>
+                <option value="Noite">Noite</option>
+                <option value="Madrugada">Madrugada</option>
+                <option value="Dia inteiro">Dia inteiro</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Plataforma</span>
+              <select id="inc-platform">
+                <option value="Uber">Uber</option>
+                <option value="99">99</option>
+                <option value="Particular">Particular</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </label>
+            <label>
+              <span>Corridas (opcional)</span>
+              <input type="number" id="inc-trips" min="0" placeholder="18" />
+            </label>
+          </div>
+          <label>
+            <span>Observação (opcional)</span>
+            <input type="text" id="inc-note" placeholder="Ex.: 06h às 12h30, aeroporto" />
+          </label>
+          <button type="submit" class="btn btn-primary btn-lg">Salvar Receita</button>
+        </form>
+
+        <!-- Form Gasto -->
+        <form id="form-expense" class="card form-card hidden">
+          <h3 class="font-display">Registrar Gasto</h3>
+          <div class="form-row">
+            <label>
+              <span>Data</span>
+              <input type="date" id="exp-date" required />
+            </label>
+            <label>
+              <span>Valor (R$)</span>
+              <input type="number" id="exp-amount" step="0.01" min="0.01" placeholder="90,00" required />
+            </label>
+          </div>
+          <label>
+            <span>Categoria</span>
+            <select id="exp-category">
+              <option value="Combustível">Combustível</option>
+              <option value="Manutenção">Manutenção</option>
+              <option value="Alimentação">Alimentação</option>
+              <option value="Lavagem">Lavagem</option>
+              <option value="Aluguel / Parcela">Aluguel / Parcela</option>
+              <option value="Pedágio / Estac.">Pedágio / Estac.</option>
+              <option value="Seguro / App">Seguro / App</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </label>
+          <label>
+            <span>Observação (opcional)</span>
+            <input type="text" id="exp-note" placeholder="Ex.: Gasolina aditivada, troca de óleo" />
+          </label>
+          <button type="submit" class="btn btn-danger btn-lg">Salvar Gasto</button>
+        </form>
+
+        <div id="add-feedback" class="status-msg"></div>
+      </section>
+
+      <!-- TAB 3: EXTRATO -->
+      <section id="view-history" class="view">
+        <div class="section-header">
+          <h3 class="font-display">Extrato</h3>
+          <select id="history-filter" class="select-pill">
+            <option value="all">Todos</option>
+            <option value="income">Receitas</option>
+            <option value="expense">Gastos</option>
+          </select>
+        </div>
+        <div id="entries-list" class="entries-list"></div>
+      </section>
+
+      <!-- TAB 4: DADOS / GITHUB JSON -->
+      <section id="view-data" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="font-display">Sincronizar com GitHub</h3>
+            <span class="pill pill-blue">dados.json</span>
+          </div>
+          <p class="muted-text">Salva e lê automaticamente o arquivo <code>dados.json</code> dentro do seu repositório no GitHub. O token fica guardado apenas neste aparelho.</p>
+          <div class="form-stack">
+            <label>
+              <span>Repositório (usuario/repo)</span>
+              <input type="text" id="gh-repo" placeholder="devfariaz/uber-financas" />
+            </label>
+            <div class="form-row">
+              <label>
+                <span>Branch</span>
+                <input type="text" id="gh-branch" value="main" />
+              </label>
+              <label>
+                <span>Arquivo</span>
+                <input type="text" id="gh-path" value="dados.json" />
+              </label>
+            </div>
+            <label>
+              <span>GitHub Token (Fine-grained: Contents R/W)</span>
+              <input type="password" id="gh-token" placeholder="github_pat_..." />
+            </label>
+            <div class="btn-grid">
+              <button class="btn btn-primary" id="btn-gh-save">Salvar no GitHub</button>
+              <button class="btn btn-secondary" id="btn-gh-load">Carregar do GitHub</button>
+            </div>
+            <div id="gh-status" class="status-msg"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="font-display">Backup JSON Manual</h3>
+          </div>
+          <p class="muted-text">Exporte ou importe os dados em formato JSON a qualquer momento.</p>
+          <textarea id="json-box" class="json-editor" spellcheck="false"></textarea>
+          <div class="btn-grid">
+            <button class="btn btn-secondary" id="btn-download-json">Baixar dados.json</button>
+            <button class="btn btn-primary" id="btn-import-json">Importar JSON</button>
+          </div>
+          <div id="json-status" class="status-msg"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar">
+      <button class="tab-item active" data-target="view-dashboard">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+          <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+        </svg>
+        <span class="tab-label">Dashboard</span>
+      </button>
+      <button class="tab-item" data-target="view-add">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span class="tab-label">Lançar</span>
+      </button>
+      <button class="tab-item" data-target="view-history">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span class="tab-label">Extrato</span>
+      </button>
+      <button class="tab-item" data-target="view-data">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+          <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        <span class="tab-label">Dados</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
