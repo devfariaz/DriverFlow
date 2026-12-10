@@ -36,10 +36,12 @@
     updatedAt: new Date().toISOString(),
     currency: 'BRL',
     settings: { ...defaultSettings, drivers: { ...defaultSettings.drivers } },
+    activeShifts: { driver1: null, driver2: null },
     entries: []
   });
   if (!db.settings) db.settings = { ...defaultSettings, drivers: { ...defaultSettings.drivers } };
   if (!db.settings.drivers) db.settings.drivers = { ...defaultSettings.drivers };
+  if (!db.activeShifts) db.activeShifts = { driver1: null, driver2: null };
 
   let ghConfig = loadJSON(KEYS.GH, { repo: '', branch: 'main', path: 'dados.json', token: '' });
   let currentPeriod = 'today';
@@ -140,7 +142,11 @@
     });
   });
 
-  // Shift Timer (persists across Safari restarts)
+  // Shift Timer (persisted in dados.json per driver + synced to GitHub)
+  function getShiftDriverKey() {
+    return dashDriverFilter === 'all' ? addDriver : dashDriverFilter;
+  }
+
   function formatClock(ms) {
     const totalSec = Math.max(0, Math.floor(ms / 1000));
     const h = Math.floor(totalSec / 3600);
@@ -150,20 +156,25 @@
   }
 
   function updateShiftUI() {
-    const startRaw = localStorage.getItem(KEYS.SHIFT_START);
+    const dKey = getShiftDriverKey();
+    const activeShift = db.activeShifts?.[dKey];
     const bar = $('shift-bar');
     const btn = $('btn-shift-toggle');
-    if (startRaw) {
-      const elapsed = Date.now() - Number(startRaw);
+    if (activeShift && activeShift.startedAt) {
+      const startMs = new Date(activeShift.startedAt).getTime();
+      const elapsed = Date.now() - startMs;
+      const startDt = new Date(startMs);
+      const timeStr = startDt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = startDt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
       bar.classList.add('running');
-      $('shift-status-label').textContent = 'Turno em andamento';
+      $('shift-status-label').textContent = `Turno ${driverName(dKey)} • início ${dateStr} às ${timeStr}`;
       $('shift-clock').textContent = formatClock(elapsed);
       btn.textContent = 'Encerrar Turno';
       btn.className = 'btn btn-danger btn-sm';
       if (!shiftInterval) shiftInterval = setInterval(updateShiftUI, 1000);
     } else {
       bar.classList.remove('running');
-      $('shift-status-label').textContent = 'Cronômetro de Turno';
+      $('shift-status-label').textContent = `Cronômetro • ${driverName(dKey)}`;
       $('shift-clock').textContent = '00:00:00';
       btn.textContent = 'Iniciar Turno';
       btn.className = 'btn btn-primary btn-sm';
@@ -171,26 +182,41 @@
     }
   }
 
-  $('btn-shift-toggle').addEventListener('click', () => {
-    const startRaw = localStorage.getItem(KEYS.SHIFT_START);
-    if (!startRaw) {
-      localStorage.setItem(KEYS.SHIFT_START, String(Date.now()));
+  $('btn-shift-toggle').addEventListener('click', async () => {
+    const dKey = getShiftDriverKey();
+    if (!db.activeShifts) db.activeShifts = { driver1: null, driver2: null };
+    const activeShift = db.activeShifts[dKey];
+    if (!activeShift || !activeShift.startedAt) {
+      const now = new Date();
+      db.activeShifts[dKey] = {
+        startedAt: now.toISOString(),
+        date: todayISO()
+      };
+      saveLocal();
       updateShiftUI();
+      if (ghConfig.repo && ghConfig.token) await pushToGitHub(true);
     } else {
-      const elapsedMs = Date.now() - Number(startRaw);
+      const startMs = new Date(activeShift.startedAt).getTime();
+      const elapsedMs = Date.now() - startMs;
       const hours = Math.max(0.1, Math.round((elapsedMs / 3600000) * 10) / 10);
-      const startHour = new Date(Number(startRaw)).getHours();
+      const startDate = activeShift.date || todayISO();
+      const startHour = new Date(startMs).getHours();
       let shiftName = 'Manhã';
       if (startHour >= 12 && startHour < 18) shiftName = 'Tarde';
       else if (startHour >= 18) shiftName = 'Noite';
       else if (startHour < 5) shiftName = 'Madrugada';
 
-      localStorage.removeItem(KEYS.SHIFT_START);
+      db.activeShifts[dKey] = null;
+      saveLocal();
       updateShiftUI();
+      if (ghConfig.repo && ghConfig.token) pushToGitHub(true);
 
-      // Pre-fill income form & jump to Lançar
-      $('inc-date').value = todayISO();
-      $('inc-hours').value = hours;
+      // Pre-fill income form for this driver & jump to Lançar
+      addDriver = dKey;
+      localStorage.setItem(KEYS.ACTIVE_DRIVER, addDriver);
+      updateDriverLabels();
+      $('inc-date').value = startDate;
+      $('inc-hours').value = String(hours).replace('.', ',');
       $('inc-shift').value = shiftName;
       document.querySelector('.seg-btn[data-type="income"]').click();
       goToTab('view-add');
@@ -562,9 +588,15 @@
       const data = await res.json();
       const parsed = JSON.parse(fromBase64Unicode(data.content));
       if (!Array.isArray(parsed.entries)) throw new Error('JSON inválido.');
-      db = { ...db, ...parsed, settings: parsed.settings || db.settings };
+      db = {
+        ...db,
+        ...parsed,
+        settings: parsed.settings || db.settings,
+        activeShifts: parsed.activeShifts || db.activeShifts || { driver1: null, driver2: null }
+      };
       saveLocal();
       renderAll();
+      updateShiftUI();
       $('json-box').value = JSON.stringify(db, null, 2);
       $('sync-indicator').textContent = 'Sincronizado no GitHub';
       status.style.color = 'var(--brand-primary)';
@@ -596,9 +628,15 @@
     try {
       const parsed = JSON.parse($('json-box').value);
       if (!Array.isArray(parsed.entries)) throw new Error('Falta o array "entries".');
-      db = { ...db, ...parsed, settings: parsed.settings || db.settings };
+      db = {
+        ...db,
+        ...parsed,
+        settings: parsed.settings || db.settings,
+        activeShifts: parsed.activeShifts || db.activeShifts || { driver1: null, driver2: null }
+      };
       saveLocal();
       renderAll();
+      updateShiftUI();
       $('json-status').style.color = 'var(--brand-primary)';
       $('json-status').textContent = 'JSON importado com sucesso.';
     } catch (err) {
@@ -628,6 +666,7 @@
 
   function renderAll() {
     updateDriverLabels();
+    updateShiftUI();
     renderDashboard();
     renderHistory();
   }
