@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-14T21:44:16.836Z",
+  "updatedAt": "2026-12-15T22:48:31.950Z",
   "currency": "BRL",
   "settings": {
     "drivers": {
       "driver1": "Deivid",
       "driver2": "Aline"
     },
-    "dailyGoal": 450,
-    "weeklyGoal": 2250,
+    "dailyGoal": 350,
+    "weeklyGoal": 1750,
     "reservePct": 10
   },
   "activeShifts": {
