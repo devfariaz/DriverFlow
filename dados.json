@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T22:35:09.108Z",
+  "updatedAt": "2026-12-17T22:37:51.274Z",
   "currency": "BRL",
   "settings": {
     "drivers": {
@@ -172,6 +172,19 @@
       "hours": 3,
       "km": 0,
       "shift": "Manhã",
+      "platform": "99",
+      "trips": 0,
+      "note": ""
+    },
+    {
+      "id": "1797547071273",
+      "driver": "driver2",
+      "type": "income",
+      "date": "2026-12-17",
+      "amount": 77.8,
+      "hours": 3,
+      "km": 0,
+      "shift": "Dia inteiro",
       "platform": "99",
       "trips": 0,
       "note": ""
