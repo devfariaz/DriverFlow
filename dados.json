@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T23:07:09.349Z",
+  "updatedAt": "2026-12-19T00:43:56.350Z",
   "currency": "BRL",
   "settings": {
     "drivers": {
@@ -262,6 +262,19 @@
       "date": "2026-12-14",
       "amount": 180,
       "category": "Combustível",
+      "note": ""
+    },
+    {
+      "id": "1797641036350",
+      "driver": "driver1",
+      "type": "income",
+      "date": "2026-12-19",
+      "amount": 400.62,
+      "hours": 8.32,
+      "km": 0,
+      "shift": "Dia inteiro",
+      "platform": "Uber",
+      "trips": 0,
       "note": ""
     }
   ]
