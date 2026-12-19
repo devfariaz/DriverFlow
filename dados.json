@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T01:01:33.674Z",
+  "updatedAt": "2026-12-19T01:03:44.673Z",
   "currency": "BRL",
   "settings": {
     "drivers": {
@@ -8,7 +8,7 @@
     },
     "dailyGoal": 350,
     "weeklyGoal": 1750,
-    "reservePct": 10
+    "reservePct": 0
   },
   "activeShifts": {
     "driver1": null,
