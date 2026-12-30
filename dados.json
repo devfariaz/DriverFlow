@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T16:13:12.279Z",
+  "updatedAt": "2026-12-30T16:13:38.471Z",
   "currency": "BRL",
   "settings": {
     "drivers": {
@@ -566,6 +566,15 @@
       "type": "expense",
       "date": "2026-12-29",
       "amount": 36.91,
+      "category": "Combustível",
+      "note": ""
+    },
+    {
+      "id": "1798647218471",
+      "driver": "driver2",
+      "type": "expense",
+      "date": "2026-12-30",
+      "amount": 56.04,
       "category": "Combustível",
       "note": ""
     }
