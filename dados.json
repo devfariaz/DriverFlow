@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T23:56:01.612Z",
+  "updatedAt": "2027-01-01T17:14:44.807Z",
   "currency": "BRL",
   "settings": {
     "drivers": {
@@ -598,6 +598,19 @@
       "date": "2026-12-31",
       "amount": 139.66,
       "hours": 4,
+      "km": 0,
+      "shift": "Manhã",
+      "platform": "Uber",
+      "trips": 0,
+      "note": ""
+    },
+    {
+      "id": "1798823684806",
+      "driver": "driver1",
+      "type": "income",
+      "date": "2027-01-01",
+      "amount": 412.59,
+      "hours": 6.09,
       "km": 0,
       "shift": "Manhã",
       "platform": "Uber",
